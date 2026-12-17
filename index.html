@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Goat Messages</title>
+
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #fff7df;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      color: #263d2d;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 500px;
+    }
+
+    h1 {
+      font-size: 42px;
+      margin-bottom: 10px;
+    }
+
+    p {
+      font-size: 20px;
+    }
+
+    #goatButton {
+      border: none;
+      border-radius: 50%;
+      padding: 0;
+      background: #f4c15d;
+      cursor: pointer;
+      box-shadow: 0 8px 0 #d99e32;
+      transition: transform 0.1s;
+    }
+
+    #goatButton:active {
+      transform: translateY(7px);
+      box-shadow: 0 1px 0 #d99e32;
+    }
+
+    #goatImage {
+      width: 300px;
+      max-width: 80vw;
+      display: block;
+      border-radius: 50%;
+    }
+
+    #message {
+      min-height: 50px;
+      margin-top: 30px;
+      padding: 20px;
+      border-radius: 15px;
+      background: white;
+      border: 2px solid #e5c979;
+      font-size: 24px;
+    }
+
+    #remaining {
+      color: #718073;
+      font-size: 14px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>Goat Messages</h1>
+
+    <p>Press the goat to receive a message.</p>
+
+    <button id="goatButton" type="button">
+      <img
+        id="goatImage"
+        src="Goat_Close_Mouth.png"
+        alt="A friendly goat"
+      >
+    </button>
+
+    <div id="message">Your message is waiting...</div>
+
+    <div id="remaining">Messages remaining: 10</div>
+  </div>
+
+  <script>
+    const messages = [
+      "You are doing better than you think.",
+      "Take a breath. You have got this.",
+      "A little progress still counts.",
+      "Today is a good day to try something new.",
+      "You deserve a peaceful moment.",
+      "Keep going. The goat believes in you.",
+      "You bring something special to the world.",
+      "Be curious, not perfect.",
+      "Something good is coming.",
+      "You are allowed to take your time."
+    ];
+
+    let availableMessages = [...messages];
+
+    const goatButton = document.getElementById("goatButton");
+    const goatImage = document.getElementById("goatImage");
+    const messageBox = document.getElementById("message");
+    const remainingBox = document.getElementById("remaining");
+
+    goatButton.addEventListener("click", function () {
+      // Start a new round after every message has been used.
+      if (availableMessages.length === 0) {
+        availableMessages = [...messages];
+      }
+
+      // Choose a random unused message.
+      const randomIndex = Math.floor(
+        Math.random() * availableMessages.length
+      );
+
+      const selectedMessage = availableMessages.splice(randomIndex, 1)[0];
+
+      messageBox.textContent = selectedMessage;
+      remainingBox.textContent =
+        "Messages remaining: " + availableMessages.length;
+
+      // Change the goat's mouth briefly.
+      goatImage.src = "Goat_Open_Mouth.png";
+
+      setTimeout(function () {
+        goatImage.src = "Goat_Close_Mouth.png";
+      }, 400);
+    });
+  </script>
+</body>
+</html>
