@@ -9,6 +9,8 @@
     body {
       margin: 0;
       min-height: 100vh;
+      box-sizing: border-box;
+      padding-top: 64px;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -33,6 +35,11 @@
     }
 
     #goatButton {
+      width: min(300px, 80vw);
+      height: min(300px, 80vw);
+      display: block;
+      margin: 0 auto;
+      overflow: hidden;
       border: none;
       border-radius: 50%;
       padding: 0;
@@ -42,16 +49,36 @@
       transition: transform 0.1s;
     }
 
-    #goatButton:active {
+    #goatButton:active,
+    #goatButton.active {
       transform: translateY(7px);
       box-shadow: 0 1px 0 #d99e32;
     }
 
     #goatImage {
-      width: 300px;
-      max-width: 80vw;
+      width: 100%;
+      height: 100%;
       display: block;
+      object-fit: contain;
       border-radius: 50%;
+    }
+
+    #Pasko{
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 10;
+      width: 100%;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      background: #2f6b45;
+      color: #fff7df;
+      box-shadow: 0 4px 10px #263d2d44;
+      font-size: 18px;
+      font-weight: bold;
     }
 
     #message {
@@ -62,16 +89,68 @@
       background: white;
       border: 2px solid #e5c979;
       font-size: 24px;
+      font-weight: bold;
     }
 
-    #remaining {
+    #GawaNi{
       color: #718073;
       font-size: 14px;
+    }
+
+    #modeButton {
+      position: fixed;
+      top: 50%;
+      right: 16px;
+      transform: translateY(-50%);
+      padding: 12px 14px;
+      border: none;
+      border-radius: 12px;
+      background: #263d2d;
+      color: white;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    #modeButton:hover {
+      background: #3b6048;
+    }
+
+    #longMessageMode {
+      margin-top: 24px;
+      text-align: left;
+
+    }
+
+    #longMessageMode h2 {
+      text-align: center;
+    }
+
+    #longMessageBox {
+      width: 100%;
+      min-height: 300px;
+      padding: 16px;
+      border: 2px solid #e5c979;
+      border-radius: 15px;
+      background: white;
+      color: #263d2d; 
+      font: 18px/1.5 Georgia, serif;
+      resize: vertical;
+    }
+
+    @media (max-width: 600px) {
+      #modeButton {
+        top: auto;
+        right: 16px;
+        bottom: 16px;
+        transform: none;
+      }
     }
   </style>
 </head>
 
 <body>
+  <div id="Pasko">Merry Happy New Birthday! 🎄</div>
+
   <div class="container">
     <h1>Goat Messages</h1>
 
@@ -85,23 +164,52 @@
       >
     </button>
 
-    <div id="message">Your message is waiting...</div>
+    <p id="clickPrompt" hidden>Keep on clicking!</p>
 
-    <div id="remaining">Messages remaining: 10</div>
+    <div id="message">Click me for a message!</div>
+    <p id="GawaNi">Made by: Sed ✨</p>
+    <p id="GawaNi">For: Beibei💓</p>
+
+    <section id="longMessageMode" hidden>
+      <h2>Talking mode</h2>
+      <textarea id="longMessageBox" readonly>
+      Hi beibei! I hope you enjoy this little goat web app! 
+      Ito yung ginagawa ko last night...
+      Hindi lang ikaw yung nag cram HAHAHA. I felt my spark back and I wanted you to be the first one to receive something from that spark! 
+      You are my greatest plot twist this 2026. I am so happy I get to end this year and start the next one with you!
+
+      May you continue to smile and never hesitate to reach out when you need me
+      I am always praying for you!
+      
+      Merry Christmas!
+      See you sa birthday mo!
+
+      IT IS 6AM...PLS BEAR WITH THE FONT AND COLORS...KINDA HARD TO THINK OF PROPER FONT AND COLORS... HAHAHAHA
+      -Sed
+    </textarea>
+    </section>
   </div>
+
+  <button id="modeButton" type="button" aria-pressed="false">
+    Talk mode
+  </button>
 
   <script>
     const messages = [
-      "You are doing better than you think.",
-      "Take a breath. You have got this.",
-      "A little progress still counts.",
-      "Today is a good day to try something new.",
-      "You deserve a peaceful moment.",
-      "Keep going. The goat believes in you.",
-      "You bring something special to the world.",
-      "Be curious, not perfect.",
-      "Something good is coming.",
-      "You are allowed to take your time."
+      "You are smart dawg",
+      "Prayers ka saken",
+      "Drink Waterrrr!",
+      "Merry Christmas!",
+      "Smile!",
+      "You are very important to me...take care always!",
+      "Mas mataas ka pa kesa sa Mango Graham",
+      "Maangas ka",
+      "I want to always keep you safe!",
+      "San tayo kakain?",
+      "Happy Birthday?",
+      "HAHAHAHAHAHAHA",
+      "Happy New Year?",
+      "Happy Valentine's Day?"
     ];
 
     let availableMessages = [...messages];
@@ -109,32 +217,72 @@
     const goatButton = document.getElementById("goatButton");
     const goatImage = document.getElementById("goatImage");
     const messageBox = document.getElementById("message");
-    const remainingBox = document.getElementById("remaining");
+    const clickPrompt = document.getElementById("clickPrompt");
+    const modeButton = document.getElementById("modeButton");
+    const longMessageMode = document.getElementById("longMessageMode");
 
-    goatButton.addEventListener("click", function () {
-      // Start a new round after every message has been used.
-      if (availableMessages.length === 0) {
-        availableMessages = [...messages];
-      }
+    let activeTimer;
+    let talkingTimer;
+    let talkMode = false;
+    let mouthOpen = false;
 
-      // Choose a random unused message.
-      const randomIndex = Math.floor(
-        Math.random() * availableMessages.length
-      );
+goatButton.addEventListener("click", function () {
+  if (talkMode) return;
 
-      const selectedMessage = availableMessages.splice(randomIndex, 1)[0];
+  const activeTime = 1000;
 
-      messageBox.textContent = selectedMessage;
-      remainingBox.textContent =
-        "Messages remaining: " + availableMessages.length;
+  clickPrompt.hidden = false;
 
-      // Change the goat's mouth briefly.
-      goatImage.src = "Goat_Open_Mouth.png";
+  if (availableMessages.length === 0) {
+    availableMessages = [...messages];
+  }
 
-      setTimeout(function () {
-        goatImage.src = "Goat_Close_Mouth.png";
-      }, 400);
-    });
+  // Choose a random unused message.
+  const randomIndex = Math.floor(
+    Math.random() * availableMessages.length
+  );
+
+  const selectedMessage = availableMessages.splice(randomIndex, 1)[0];
+
+  messageBox.textContent = selectedMessage;
+
+  goatButton.classList.add("active");
+  goatImage.src = "Goat_Open_Mouth.png";
+
+  clearTimeout(activeTimer);
+
+  activeTimer = setTimeout(function () {
+    goatButton.classList.remove("active");
+    goatImage.src = "Goat_Close_Mouth.png";
+  }, activeTime);
+});
+
+modeButton.addEventListener("click", function () {
+  talkMode = !talkMode;
+  modeButton.setAttribute("aria-pressed", talkMode);
+
+  if (talkMode) {
+    modeButton.textContent = "Back to messages";
+    messageBox.hidden = true;
+    clickPrompt.hidden = true;
+    longMessageMode.hidden = false;
+
+    mouthOpen = true;
+    goatImage.src = "Goat_Open_Mouth.png";
+    talkingTimer = setInterval(function () {
+      mouthOpen = !mouthOpen;
+      goatImage.src = mouthOpen
+        ? "Goat_Open_Mouth.png"
+        : "Goat_Close_Mouth.png";
+    }, 1000);
+  } else {
+    modeButton.textContent = "Talk mode";
+    messageBox.hidden = false;
+    longMessageMode.hidden = true;
+    clearInterval(talkingTimer);
+    goatImage.src = "Goat_Close_Mouth.png";
+  }
+});
   </script>
 </body>
 </html>
